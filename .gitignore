@@ -1,0 +1,11 @@
+.env
+data/
+.venv/
+__pycache__/
+
+# 画面の点検で一時的に作るファイル
+web/_test.html
+web/_drive.js
+_start_test.bat
+# EDINET のコード一覧（EDINET から取り直せる公開データ）
+EdinetcodeDlInfo.csv

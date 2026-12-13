@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kabumap</title>
+<!-- フォントはプロジェクト内（web/fonts、SIL OFL）。ネットがなくても同じ見た目で動くように、外部へは読みに行かない -->
+<link rel="preload" href="fonts/ZenMaruGothic-Medium.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" data-scene="float">
+  <div class="glow-bg" aria-hidden="true"></div>
+  <div class="app-name"><p class="nm">kabumap｜内藤大貴</p><p class="cc">日常があなたを株主へ</p></div>
+
+  <!-- 層：下から 波紋・輪 → 灯り → 単語 → 自分 → UI -->
+  <div id="ambient" aria-hidden="true">
+    <div class="ambient-ring"></div>
+    <div class="ambient-ring" style="animation-delay:2.5s"></div>
+  </div>
+  <div id="rings" aria-hidden="true"></div>
+  <div id="lanterns"></div>
+  <div id="words"></div>
+  <div id="bubbles"></div>
+
+  <!-- 水面の自分 -->
+  <div class="me-shadow" aria-hidden="true"></div>
+  <svg class="me-reflection" aria-hidden="true" width="64" height="110" viewBox="0 0 64 110">
+    <circle cx="32" cy="18" r="13" fill="#F4EBDD"/>
+    <path d="M14 56 Q14 38 32 38 Q50 38 50 56 L50 80 Q50 86 44 86 L20 86 Q14 86 14 80 Z" fill="#F4EBDD"/>
+    <rect x="21" y="84" width="9" height="24" rx="4.5" fill="#F4EBDD"/>
+    <rect x="34" y="84" width="9" height="24" rx="4.5" fill="#F4EBDD"/>
+  </svg>
+  <button id="me" type="button" aria-label="はじめる">
+    <svg aria-hidden="true" width="64" height="110" viewBox="0 0 64 110">
+      <circle cx="32" cy="18" r="13" fill="#F4EBDD"/>
+      <path d="M14 56 Q14 38 32 38 Q50 38 50 56 L50 80 Q50 86 44 86 L20 86 Q14 86 14 80 Z" fill="#F4EBDD"/>
+      <rect x="21" y="84" width="9" height="24" rx="4.5" fill="#F4EBDD"/>
+      <rect x="34" y="84" width="9" height="24" rx="4.5" fill="#F4EBDD"/>
+    </svg>
+  </button>
+
+  <!-- float -->
+  <p class="hint only-float">触れると、はじまる</p>
+  <!-- 発表用（?pitch=1 のときだけ app.js が出す） -->
+  <div id="pitch-q" class="only-float" hidden><p class="q"></p><p class="by"></p><p class="cc"></p></div>
+  <p id="pitch-cap" class="only-ripple" aria-live="polite"></p>
+  <!-- ?pitch=1 の締め（結果の画面で E キー）。灯りは残したまま水面を暗くして、コピーと名前、最後に注意書き -->
+  <div id="pitch-end" class="only-result" hidden><p class="copy"></p><p class="name"></p><p class="disc"></p></div>
+
+  <!-- input -->
+  <input id="draft" class="only-input" aria-label="興味・やりたいこと" placeholder="＋ 浮かべる" maxlength="20" autocomplete="off">
+  <p class="sub-hint only-input">興味でも、やりたいことでも。Enter で浮かべる・泡を押すと消える（5個まで）</p>
+  <p id="input-hint" class="hint only-input">もう一度触れると、輪が広がる</p>
+
+  <!-- ripple -->
+  <div id="round-dots" class="only-ripple">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span id="round-label"></span>
+  </div>
+  <button id="inside-btn" class="only-ripres" type="button" aria-pressed="false">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#F4EBDD" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M11 11 L14.5 14.5"/></svg>
+    検索のなかみ
+  </button>
+  <div id="inside-panel" class="only-ripres" hidden></div>
+  <p id="ripple-hint" class="hint only-ripple"></p>
+
+  <!-- result -->
+  <div id="headline" class="only-result">
+    <p class="big"><span id="count">0</span><span class="unit">社</span></p>
+    <p class="sub">の上場企業が、あなたの毎日を支えている</p>
+  </div>
+  <div id="view-toggle" class="only-result" role="radiogroup" aria-label="見かた">
+    <button type="button" role="radio" aria-checked="true" data-view="company">会社で見る</button>
+    <button type="button" role="radio" aria-checked="false" data-view="industry">業界で見る</button>
+  </div>
+  <button id="top-btn" class="only-result" type="button" aria-expanded="false" aria-controls="top-panel">あなたを支える会社 TOP10</button>
+  <div id="top-panel" class="only-result" hidden>
+    <p class="ttl">あなたを支える会社 TOP10</p>
+    <ol id="top-list"></ol>
+    <p class="small">行を押すと、その灯りのカードが開きます</p>
+  </div>
+  <!-- 業界で見る -->
+  <div id="ind-head" class="only-result"><p class="big" id="ind-name"></p><p class="sub">が、いまのあなたに近い業界かも</p></div>
+  <div id="ind-labels" class="only-result"></div>
+  <div id="ind-rank" class="only-result"></div>
+  <div id="ind-panel" class="only-result" hidden></div>
+  <div id="card" class="only-result" hidden></div>
+  <div id="result-foot" class="only-result">
+    <button id="restart" type="button">もう一度</button>
+  </div>
+  <p id="note" class="only-result"></p>
+
+  <!-- dive：企業に潜る（中身は app.js が作る） -->
+  <div id="dive" class="only-dive"></div>
+
+  <button id="mute" type="button" aria-pressed="false" aria-label="音を消す">
+    <svg class="on-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F4EBDD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 H6 L10 4.5 V15.5 L6 12 H3 Z"/><path d="M13 7.5 Q15 10 13 12.5"/><path d="M15.5 5.5 Q19 10 15.5 14.5"/></svg>
+    <svg class="off-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F4EBDD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 H6 L10 4.5 V15.5 L6 12 H3 Z"/><path d="M13.5 7.5 L18 12.5"/><path d="M18 7.5 L13.5 12.5"/></svg>
+  </button>
+  <p id="toast" role="status" aria-live="polite"></p>
+</div>
+<script src="sound.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

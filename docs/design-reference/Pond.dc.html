@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>水面</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 100%; height: 800px; overflow: hidden; background: #0B2533; font-family: 'Zen Maru Gothic', sans-serif; color: #F4EBDD">
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 430px; width: 1000px; height: 600px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(120, 190, 205, 0.14), rgba(120, 190, 205, 0)); pointer-events: none"></div>
+<p style="position: absolute; left: 32px; top: 26px; margin: 0; font-size: 13px; letter-spacing: 0.1em; color: rgba(244, 235, 221, 0.72)">わたしの上場企業マップ</p>
+
+<sc-if value="{{isFloat}}" hint-placeholder-val="{{true}}">
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 430px; width: 260px; height: 156px; border-radius: 50%; border: 1px solid rgba(143, 211, 224, 0.55); transform: translate(-50%, -50%); animation: ambient 5s ease-out infinite; pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 430px; width: 260px; height: 156px; border-radius: 50%; border: 1px solid rgba(143, 211, 224, 0.55); transform: translate(-50%, -50%); animation: ambient 5s ease-out 2.5s infinite; pointer-events: none"></div>
+<p style="position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); margin: 0; font-size: 15px; letter-spacing: 0.16em; color: rgba(244, 235, 221, 0.75)">触れると、はじまる</p>
+</sc-if>
+
+<sc-for list="{{rings}}" as="r" hint-placeholder-count="0">
+<div aria-hidden="true" style="{{r.style}}"></div>
+</sc-for>
+
+<sc-for list="{{lanterns}}" as="l" hint-placeholder-count="0">
+<button type="button" aria-label="{{l.aria}}" onClick="{{l.pick}}" style="{{l.btn}}"><span style="{{l.dot}}"></span></button>
+</sc-for>
+<sc-for list="{{tags}}" as="g" hint-placeholder-count="0">
+<span style="{{g.style}}">{{g.t}}</span>
+</sc-for>
+
+<sc-for list="{{words}}" as="w" hint-placeholder-count="0">
+<span style="{{w.style}}">{{w.t}}</span>
+</sc-for>
+
+<sc-if value="{{isInput}}" hint-placeholder-val="{{false}}">
+<sc-for list="{{bubbles}}" as="b" hint-placeholder-count="3">
+<button type="button" aria-label="{{b.aria}}" onClick="{{b.remove}}" style="{{b.style}}">{{b.t}}</button>
+</sc-for>
+<sc-for list="{{wants}}" as="b" hint-placeholder-count="0">
+<span style="{{b.style}}">{{b.t}}</span>
+</sc-for>
+<input aria-label="興味のあるもの" placeholder="＋ 浮かべる" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onKey}}" style="position: absolute; left: 50%; top: 562px; transform: translate(-50%, -50%); width: 190px; height: 48px; box-sizing: border-box; border-radius: 999px; border: 1px dashed rgba(244, 235, 221, 0.55); background: rgba(255, 255, 255, 0.05); color: #F4EBDD; font-family: inherit; font-size: 16px; text-align: center; outline: none; box-shadow: 0 0 24px rgba(143, 211, 224, 0.18)">
+<div role="radiogroup" aria-label="モード" style="position: absolute; left: 50%; top: 660px; transform: translate(-50%, -50%); display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.06)">
+<button type="button" role="radio" aria-checked="{{isLife}}" onClick="{{setLife}}" style="{{lifeBtn}}">生活</button>
+<button type="button" role="radio" aria-checked="{{isJob}}" onClick="{{setJob}}" style="{{jobBtn}}">就活</button>
+</div>
+<p style="position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%); margin: 0; font-size: 14px; letter-spacing: 0.14em; color: rgba(244, 235, 221, 0.72); white-space: nowrap">もう一度触れると、輪が広がる</p>
+</sc-if>
+
+<sc-if value="{{showMe}}" hint-placeholder-val="{{true}}">
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 432px; width: 120px; height: 22px; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(244, 235, 221, 0.12); pointer-events: none"></div>
+<svg aria-hidden="true" width="64" height="110" viewBox="0 0 64 110" style="position: absolute; left: 50%; top: 434px; transform: translateX(-50%) scaleY(-0.6); transform-origin: top center; opacity: 0.12; pointer-events: none"><circle cx="32" cy="18" r="13" fill="#F4EBDD"></circle><path d="M14 56 Q14 38 32 38 Q50 38 50 56 L50 80 Q50 86 44 86 L20 86 Q14 86 14 80 Z" fill="#F4EBDD"></path><rect x="21" y="84" width="9" height="24" rx="4.5" fill="#F4EBDD"></rect><rect x="34" y="84" width="9" height="24" rx="4.5" fill="#F4EBDD"></rect></svg>
+<button type="button" aria-label="{{meLabel}}" onClick="{{tapMe}}" style="position: absolute; left: 50%; top: 430px; width: 64px; height: 110px; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, -100%); animation: bob 4s ease-in-out infinite"><svg aria-hidden="true" width="64" height="110" viewBox="0 0 64 110"><circle cx="32" cy="18" r="13" fill="#F4EBDD"></circle><path d="M14 56 Q14 38 32 38 Q50 38 50 56 L50 80 Q50 86 44 86 L20 86 Q14 86 14 80 Z" fill="#F4EBDD"></path><rect x="21" y="84" width="9" height="24" rx="4.5" fill="#F4EBDD"></rect><rect x="34" y="84" width="9" height="24" rx="4.5" fill="#F4EBDD"></rect></svg></button>
+</sc-if>
+
+<sc-if value="{{isRipple}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 50%; top: 30px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(244, 235, 221, 0.8)">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="3"><span style="{{d.style}}"></span></sc-for>
+<span style="margin-left: 4px; letter-spacing: 0.1em">{{roundLabel}}</span>
+</div>
+<button type="button" onClick="{{toggleInside}}" aria-pressed="{{inside}}" style="position: absolute; left: 32px; bottom: 28px; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(244, 235, 221, 0.3); background: rgba(255, 255, 255, 0.05); color: #F4EBDD; font-family: inherit; font-size: 14px; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#F4EBDD" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="5"></circle><path d="M11 11 L14.5 14.5"></path></svg>検索のなかみ</button>
+<sc-if value="{{inside}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 32px; bottom: 86px; width: 400px; box-sizing: border-box; padding: 18px 20px; border-radius: 20px; background: rgba(8, 28, 39, 0.88); border: 1px solid rgba(244, 235, 221, 0.16); display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 13px; color: #F2B66D; letter-spacing: 0.06em">「おにぎり」が次の輪を見つけるまで</p>
+<div style="display: flex; align-items: center; gap: 6px">
+<div style="flex: 1; text-align: center; padding: 8px 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.06)"><span style="display: block; font-size: 11px; color: rgba(244, 235, 221, 0.7)">分かち書き</span><b style="font-size: 14px; font-weight: 500">おにぎり</b></div>
+<span aria-hidden="true" style="width: 10px; height: 1px; background: rgba(244, 235, 221, 0.4)"></span>
+<div style="flex: 1; text-align: center; padding: 8px 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.06)"><span style="display: block; font-size: 11px; color: rgba(244, 235, 221, 0.7)">転置索引</span><b style="font-size: 14px; font-weight: 500">9社</b></div>
+<span aria-hidden="true" style="width: 10px; height: 1px; background: rgba(244, 235, 221, 0.4)"></span>
+<div style="flex: 1; text-align: center; padding: 8px 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.06)"><span style="display: block; font-size: 11px; color: rgba(244, 235, 221, 0.7)">BM25</span><b style="font-size: 14px; font-weight: 500">上位10</b></div>
+<span aria-hidden="true" style="width: 10px; height: 1px; background: rgba(244, 235, 221, 0.4)"></span>
+<div style="flex: 1; text-align: center; padding: 8px 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.06)"><span style="display: block; font-size: 11px; color: rgba(244, 235, 221, 0.7)">特徴語</span><b style="font-size: 14px; font-weight: 500">PRF</b></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px">
+<span style="color: rgba(244, 235, 221, 0.7)">→ 次の輪へ</span>
+<span style="padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(242, 182, 109, 0.6)">米</span>
+<span style="padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(242, 182, 109, 0.6)">包装フィルム</span>
+<span style="padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(242, 182, 109, 0.6)">冷凍倉庫</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{rippleDone}}" hint-placeholder-val="{{false}}">
+<p style="position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); margin: 0; font-size: 14px; letter-spacing: 0.14em; color: rgba(244, 235, 221, 0.72); white-space: nowrap">もう一度触れると、結果へ</p>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isResult}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 50%; top: 36px; transform: translateX(-50%); text-align: center; white-space: nowrap">
+<p style="margin: 0; line-height: 1"><span style="font-size: 84px; font-weight: 700; color: {{headColor}}">{{headBig}}</span><span style="font-size: 26px; margin-left: 4px">{{headUnit}}</span></p>
+<p style="margin: 10px 0 0; font-size: 15px; letter-spacing: 0.1em; color: rgba(244, 235, 221, 0.8)">{{headSub}}</p>
+</div>
+<sc-if value="{{showCard}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; right: 40px; top: 190px; width: 300px; box-sizing: border-box; padding: 20px; border-radius: 22px; background: rgba(8, 28, 39, 0.9); border: 1px solid rgba(242, 182, 109, 0.35); display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+<p style="margin: 0"><b style="font-size: 20px; font-weight: 700">{{card.name}}</b><br><span style="font-size: 12px; color: rgba(244, 235, 221, 0.72)">{{card.ind}}</span></p>
+<button type="button" aria-label="閉じる" onClick="{{closeCard}}" style="width: 36px; height: 36px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, 0.08); color: #F4EBDD; font-size: 16px; cursor: pointer">×</button>
+</div>
+<p style="margin: 0; font-size: 14px; color: #8FD3E0">{{card.path}}</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.7; color: rgba(244, 235, 221, 0.85)">「{{card.q1}}<span style="color: #F2B66D">{{card.hl}}</span>{{card.q2}}」</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-top: 10px; border-top: 1px solid rgba(244, 235, 221, 0.14)">
+<sc-for list="{{card.m}}" as="m" hint-placeholder-count="3"><p style="margin: 0; font-size: 11px; color: rgba(244, 235, 221, 0.7)">{{m.k}}<br><b style="font-size: 14px; color: #F4EBDD; font-weight: 500">{{m.v}}</b></p></sc-for>
+</div>
+<button type="button" onClick="{{dive}}" style="min-height: 44px; border-radius: 999px; border: 0; background: #F2B66D; color: #0B2533; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">潜って、くわしく見る</button>
+</div>
+</sc-if>
+<sc-if value="{{isJob}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 40px; bottom: 100px; width: 250px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ranks}}" as="k" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px">
+<span style="width: 10px; height: 10px; border-radius: 50%; flex: none; background: {{k.c}}"></span>
+<span style="width: 92px; flex: none">{{k.name}}</span>
+<span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.08)"><span style="display: block; height: 4px; border-radius: 2px; background: {{k.c}}; width: {{k.w}}"></span></span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<div style="position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px">
+<div role="radiogroup" aria-label="モード" style="display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.06)">
+<button type="button" role="radio" aria-checked="{{isLife}}" onClick="{{setLife}}" style="{{lifeBtn}}">生活</button>
+<button type="button" role="radio" aria-checked="{{isJob}}" onClick="{{setJob}}" style="{{jobBtn}}">就活</button>
+</div>
+<button type="button" onClick="{{restart}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: none; color: rgba(244, 235, 221, 0.75); font-family: inherit; font-size: 14px; cursor: pointer">もう一度</button>
+</div>
+<p style="position: absolute; right: 32px; bottom: 26px; margin: 0; font-size: 11px; color: rgba(244, 235, 221, 0.6)">企業名・数値はダミー</p>
+</sc-if>
+
+<sc-if value="{{isDive}}" hint-placeholder-val="{{false}}">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(3, 14, 21, 0.6); pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; left: 50%; top: -260px; width: 1400px; height: 600px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(143, 211, 224, 0.1), rgba(143, 211, 224, 0)); pointer-events: none"></div>
+<button type="button" onClick="{{surface}}" style="position: absolute; right: 28px; top: 18px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(244, 235, 221, 0.3); background: rgba(255, 255, 255, 0.05); color: #F4EBDD; font-family: inherit; font-size: 14px; cursor: pointer">水面にもどる ↑</button>
+<ol aria-label="あなたとのつながり" style="position: absolute; left: 50%; top: 40px; transform: translateX(-50%); margin: 0; padding: 0; list-style: none; display: flex; align-items: center; gap: 0; white-space: nowrap">
+<sc-for list="{{chain}}" as="n" hint-placeholder-count="5">
+<li style="display: flex; align-items: center"><span style="{{n.line}}"></span><span style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 4px"><span style="{{n.dot}}"></span><span style="{{n.label}}">{{n.t}}</span></span></li>
+</sc-for>
+</ol>
+<div aria-hidden="true" style="position: absolute; left: calc(50% - 300px); top: 400px; width: 220px; height: 220px; border-radius: 50%; border: 1px solid rgba(242, 182, 109, 0.45); transform: translate(-50%, -50%); animation: ambient 5s ease-out infinite; pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; left: calc(50% - 300px); top: 400px; width: 220px; height: 220px; border-radius: 50%; border: 1px solid rgba(242, 182, 109, 0.45); transform: translate(-50%, -50%); animation: ambient 5s ease-out 2.5s infinite; pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; left: calc(50% - 370px); top: 330px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #FFE6C2 0%, #F2B66D 42%, rgba(242, 182, 109, 0.35) 66%, rgba(242, 182, 109, 0) 72%); box-shadow: 0 0 90px rgba(242, 182, 109, 0.35); animation: pop 1s ease-out both, glow 4s ease-in-out infinite"></div>
+<div style="position: absolute; left: calc(50% - 300px); top: 492px; transform: translateX(-50%); text-align: center; white-space: nowrap">
+<p style="margin: 0; font-size: 38px; font-weight: 700; line-height: 1.2">{{card.name}}</p>
+<p style="margin: 6px 0 0; font-size: 14px; letter-spacing: 0.08em; color: rgba(244, 235, 221, 0.75)">{{card.ind}}　·　[証券コード]</p>
+</div>
+<div style="position: absolute; left: calc(50% - 120px); top: 128px; width: 320px; box-sizing: border-box; padding: 20px 22px; border-radius: 28px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(244, 235, 221, 0.16); display: flex; flex-direction: column; gap: 8px; animation: pop .8s ease-out .15s both, drift 7s ease-in-out infinite">
+<p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; color: #8FD3E0">なにをしている会社？</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; font-weight: 500">{{card.biz}}</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: rgba(244, 235, 221, 0.75)">「{{card.q1}}<span style="color: #F2B66D">{{card.hl}}</span>{{card.q2}}」</p>
+</div>
+<div style="position: absolute; left: calc(50% + 240px); top: 160px; width: 320px; box-sizing: border-box; padding: 20px 22px; border-radius: 28px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(244, 235, 221, 0.16); display: flex; flex-direction: column; gap: 10px; animation: pop .8s ease-out .3s both, drift 8s ease-in-out 1s infinite">
+<p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; color: #8FD3E0">売上の波（5年）</p>
+<svg role="img" aria-label="売上高の5年間の推移" width="276" height="56" viewBox="0 0 276 56" style="display: block; overflow: visible"><polyline points="{{chartPts}}" fill="none" stroke="#F2B66D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline><circle cx="{{chartEndX}}" cy="{{chartEndY}}" r="4.5" fill="#F2B66D"></circle></svg>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{card.m}}" as="m" hint-placeholder-count="3"><p style="margin: 0; font-size: 11px; color: rgba(244, 235, 221, 0.7)">{{m.k}}<br><b style="font-size: 15px; color: #F4EBDD; font-weight: 500">{{m.v}}</b></p></sc-for>
+</div>
+</div>
+<div style="position: absolute; left: calc(50% - 60px); top: 360px; width: 280px; box-sizing: border-box; padding: 20px 22px; border-radius: 28px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(244, 235, 221, 0.16); display: flex; flex-direction: column; gap: 10px; animation: pop .8s ease-out .45s both, drift 7.5s ease-in-out .5s infinite">
+<p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; color: #8FD3E0">ここで、はたらくと</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<p style="margin: 0; font-size: 11px; color: rgba(244, 235, 221, 0.7)">平均年収<br><b style="font-size: 15px; color: #F4EBDD; font-weight: 500">{{card.salary}}</b></p>
+<p style="margin: 0; font-size: 11px; color: rgba(244, 235, 221, 0.7)">平均勤続<br><b style="font-size: 15px; color: #F4EBDD; font-weight: 500">{{card.tenure}}</b></p>
+<p style="margin: 0; font-size: 11px; color: rgba(244, 235, 221, 0.7)">従業員<br><b style="font-size: 15px; color: #F4EBDD; font-weight: 500">{{card.staff}}</b></p>
+</div>
+<p style="margin: 0; font-size: 11px; color: rgba(244, 235, 221, 0.6)">提出会社単体の値</p>
+</div>
+<div style="position: absolute; left: calc(50% + 280px); top: 404px; width: 280px; box-sizing: border-box; padding: 20px 22px; border-radius: 28px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(244, 235, 221, 0.16); display: flex; flex-direction: column; gap: 10px; animation: pop .8s ease-out .6s both, drift 8.5s ease-in-out 1.5s infinite">
+<p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; color: #8FD3E0">気をつけていること</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{card.risks}}" as="rk" hint-placeholder-count="2"><span style="padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(244, 235, 221, 0.3); font-size: 14px">{{rk.t}}</span></sc-for>
+</div>
+<p style="margin: 0; font-size: 11px; color: rgba(244, 235, 221, 0.6)">有価証券報告書「事業等のリスク」より</p>
+</div>
+<div style="position: absolute; left: 50%; top: 648px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; white-space: nowrap">
+<span style="font-size: 13px; letter-spacing: 0.1em; color: rgba(244, 235, 221, 0.7)">となりの灯り</span>
+<sc-for list="{{neighbors}}" as="nb" hint-placeholder-count="2">
+<button type="button" onClick="{{nb.go}}" style="min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 18px 0 14px; border-radius: 999px; border: 1px solid rgba(244, 235, 221, 0.22); background: rgba(255, 255, 255, 0.04); color: #F4EBDD; font-family: inherit; cursor: pointer"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2B66D; box-shadow: 0 0 12px 2px rgba(242, 182, 109, 0.45)"></span><span style="text-align: left; line-height: 1.3"><b style="font-size: 14px; font-weight: 500">{{nb.name}}</b><br><span style="font-size: 11px; color: rgba(244, 235, 221, 0.7)">{{nb.why}}</span></span></button>
+</sc-for>
+</div>
+<p style="position: absolute; right: 32px; bottom: 26px; margin: 0; font-size: 11px; color: rgba(244, 235, 221, 0.6)">企業名・数値はダミー</p>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scene":{"editor":"enum","options":["float","input","ripple","result","job","dive"],"default":"float"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+componentWillUnmount() {
+(this.timers || []).forEach(clearTimeout);
+}
+startRipple() {
+(this.timers || []).forEach(clearTimeout);
+this.setState({ scene: 'ripple', round: 1, inside: false });
+this.timers = [
+setTimeout(() => this.setState({ round: 2 }), 1700),
+setTimeout(() => this.setState({ round: 3 }), 3400)
+];
+}
+renderVals() {
+const st = this.state || {};
+const p = this.props.scene ?? 'float';
+const scene = st.scene ?? (p === 'job' ? 'result' : p);
+const mode = st.mode ?? (p === 'job' ? 'job' : 'life');
+const round = st.round ?? (scene === 'ripple' ? 3 : 0);
+const inside = st.inside ?? (p === 'ripple');
+const words0 = st.words ?? ['コンビニ', 'スマホゲーム', '旅行'];
+const draft = st.draft ?? '';
+const picked = st.picked === undefined ? ((mode === 'life' || scene === 'dive') ? 'E' : null) : st.picked;
+const CY = 430;
+const xy = (rx, ry, a) => { const r = a * Math.PI / 180; return [Math.round(rx * Math.cos(r)), Math.round(CY + ry * Math.sin(r))]; };
+const at = (rx, ry, a) => { const [x, y] = xy(rx, ry, a); return 'left: calc(50% + ' + x + 'px); top: ' + y + 'px; '; };
+const R = [[150, 84], [240, 144], [350, 210], [460, 276]];
+const isFloat = scene === 'float', isInput = scene === 'input', isRipple = scene === 'ripple', isResult = scene === 'result';
+const isLife = mode === 'life', isJob = mode === 'job', isDive = scene === 'dive';
+
+const ring = (rx, ry, a, d, dash) => ({ style: 'position: absolute; left: 50%; top: ' + CY + 'px; width: ' + rx * 2 + 'px; height: ' + ry * 2 + 'px; border-radius: 50%; border: 1px ' + (dash ? 'dashed' : 'solid') + ' rgba(143, 211, 224, ' + a + '); transform: translate(-50%, -50%); animation: grow 1.6s cubic-bezier(.2,.7,.2,1) both; animation-delay: ' + d + 's; pointer-events: none;' });
+let rings = [];
+if (isInput) rings = [ring(210, 126, 0.3, 0, true)];
+if (isRipple) rings = R.slice(0, round + 1).map((r, i) => ring(r[0], r[1], 0.5 - i * 0.08, i === round ? 0 : 0, false));
+if (isResult) rings = R.map((r, i) => ring(r[0], r[1], 0.16, i * 0.12, false));
+
+const INS = [['コンビニ', 180], ['スマホゲーム', 312], ['旅行', 60]];
+const W = [
+[1, 'おにぎり', 158], [1, '物流', 180], [1, 'POSレジ', 202], [1, '半導体', 278], [1, '通信', 300], [1, '決済', 322], [1, '鉄道', 38], [1, 'ホテル', 60], [1, '航空', 82],
+[2, '米', 152], [2, '包装フィルム', 176], [2, '冷凍倉庫', 200], [2, 'メモリ', 280], [2, '基地局', 300], [2, '製造装置', 320], [2, '車両', 40], [2, '予約サイト', 60], [2, '燃料', 80],
+[3, '樹脂', 156], [3, '食品機械', 180], [3, 'トラック', 204], [3, 'シリコン', 284], [3, '光ファイバー', 304], [3, '半導体材料', 324], [3, '鋼材', 44], [3, '宿泊管理', 64], [3, '空港', 84]
+];
+const FS = [17, 15, 14, 13], OP = [1, 0.95, 0.82, 0.66];
+const pill = (t, ring, a, delay, hot, faint) => {
+const op = faint ? 0.45 : OP[ring];
+return { t, style: 'position: absolute; ' + at(R[ring][0], R[ring][1], a) + 'transform: translate(-50%, -50%); white-space: nowrap; font-size: ' + FS[ring] + 'px; font-weight: ' + (ring === 0 ? 700 : 500) + '; padding: 4px 12px; border-radius: 999px; color: rgba(244, 235, 221, ' + op + '); background: ' + (hot ? 'rgba(242, 182, 109, 0.16)' : 'rgba(11, 37, 51, 0.7)') + '; border: 1px solid ' + (hot ? '#F2B66D' : 'rgba(244, 235, 221, ' + (0.22 * op) + ')') + '; animation: rise .8s ease-out both; animation-delay: ' + delay + 's; pointer-events: none;' };
+};
+let words = [];
+if (isRipple) {
+words = INS.map((w) => pill(w[0], 0, w[1], 0, false, false));
+W.forEach((w, i) => { if (w[0] <= round) words.push(pill(w[1], w[0], w[2], w[0] === round ? 0.5 + (i % 9) * 0.07 : 0, inside && w[1] === 'おにぎり', false)); });
+}
+if (isResult) words = INS.map((w) => pill(w[0], 0, w[1], 0, false, true));
+
+const SLOTS = [180, 215, 325, 0, 145];
+const bubbles = words0.slice(0, 5).map((t, i) => ({
+t, aria: t + 'を外す',
+remove: () => { const ws = (this.state && this.state.words) || words0; this.setState({ words: ws.filter((_, j) => j !== i) }); },
+style: 'position: absolute; ' + at(210, 126, SLOTS[i]) + 'transform: translate(-50%, -50%); min-height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(244, 235, 221, 0.4); background: rgba(255, 255, 255, 0.08); color: #F4EBDD; font-family: inherit; font-size: 17px; font-weight: 700; white-space: nowrap; cursor: pointer; animation: rise .7s ease-out both; animation-delay: ' + (i * 0.08) + 's; box-shadow: 0 0 22px rgba(143, 211, 224, 0.16);'
+}));
+const wants = isJob ? [['海外で働く', 20], ['インフラを支える', 160]].map((w, i) => ({ t: w[0], style: 'position: absolute; ' + at(340, 204, w[1]) + 'transform: translate(-50%, -50%); padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(242, 182, 109, 0.7); background: rgba(242, 182, 109, 0.12); color: #F7D3A6; font-size: 15px; white-space: nowrap; animation: rise .7s ease-out both; animation-delay: ' + (0.1 + i * 0.1) + 's;' })) : [];
+
+const IND = [['化学', '#F2B66D'], ['陸運業', '#7FD6C2'], ['電気機器', '#9BB8F5'], ['情報・通信業', '#E49AC0'], ['食料品', '#EDE6D6']];
+const CARDS = {
+A: { biz: '米飯や惣菜をつくり、コンビニへ毎日届ける', sales: [3.6, 3.8, 3.9, 4.0, 4.2], salary: '598万円', tenure: '13.1年', staff: '2,840人', risks: ['米の価格', '食品の安全'], nb: [['E', '同じ「おにぎり」から'], ['F', '同じ「コンビニ」から']], name: '企業A', ind: '食料品', k: 4, a: 150, f: 1.08, path: 'コンビニ → おにぎり → 米', q1: '米飯類（', hl: 'おにぎり', q2: '・弁当）の製造販売', m: [['売上高', '4,210億円'], ['営業利益', '186億円'], ['配当利回り', '2.1%']] },
+E: { biz: '食品や医療向けの包装フィルムと樹脂をつくる', sales: [5.9, 6.2, 6.4, 6.6, 6.9], salary: '812万円', tenure: '16.2年', staff: '4,120人', risks: ['原油・ナフサの価格', '為替'], nb: [['A', '同じ「おにぎり」から'], ['F', '同じ「コンビニ」から'], ['G', '同じ「素材」から']], name: '企業E', ind: '化学', k: 0, a: 176, f: 1.1, path: 'コンビニ → おにぎり → 包装フィルム', q1: '食品向けの', hl: '包装フィルム', q2: 'を国内外に供給', m: [['売上高', '6,880億円'], ['営業利益', '512億円'], ['配当利回り', '2.8%']] },
+F: { biz: '冷凍・冷蔵の倉庫と、低温での配送を担う', sales: [1.8, 1.9, 2.0, 2.1, 2.2], salary: '640万円', tenure: '14.5年', staff: '1,960人', risks: ['電気料金', '人手不足'], nb: [['A', '同じ「コンビニ」から'], ['E', '同じ「コンビニ」から']], name: '企業F', ind: '倉庫・運輸関連業', k: 1, a: 202, f: 1.08, path: 'コンビニ → 物流 → 冷凍倉庫', q1: '低温物流と', hl: '冷凍倉庫', q2: 'の運営', m: [['売上高', '2,150億円'], ['営業利益', '98億円'], ['配当利回り', '1.9%']] },
+G: { biz: 'スマホやデータセンター向けのメモリをつくる', sales: [9.8, 12.6, 8.1, 10.4, 12.4], salary: '905万円', tenure: '15.0年', staff: '9,300人', risks: ['市況の波', '大きな設備投資'], nb: [['H', '同じ「スマホゲーム」から'], ['E', '同じ「素材」から']], name: '企業G', ind: '電気機器', k: 2, a: 290, f: 0.95, path: 'スマホゲーム → 半導体 → メモリ', q1: 'スマートフォン向け', hl: 'メモリ', q2: 'の開発・製造', m: [['売上高', '1.2兆円'], ['営業利益', '1,820億円'], ['配当利回り', '1.2%']] },
+H: { biz: '携帯電話と通信回線のサービスを届ける', sales: [4.8, 4.9, 5.0, 5.0, 5.1], salary: '960万円', tenure: '17.8年', staff: '7,500人', risks: ['規制の変更', '通信障害'], nb: [['G', '同じ「スマホゲーム」から'], ['I', '同じ「インフラ」から']], name: '企業H', ind: '情報・通信業', k: 3, a: 300, f: 0.85, path: 'スマホゲーム → 通信 → 基地局', q1: '移動通信の', hl: '基地局', q2: '設備を整備', m: [['売上高', '5.1兆円'], ['営業利益', '9,900億円'], ['配当利回り', '3.4%']] },
+I: { biz: '鉄道を走らせ、駅と沿線のまちをつくる', sales: [2.6, 2.9, 3.1, 3.2, 3.3], salary: '720万円', tenure: '19.4年', staff: '11,200人', risks: ['利用者数の変化', '災害'], nb: [['H', '同じ「インフラ」から'], ['F', '同じ「物流」から']], name: '企業I', ind: '陸運業', k: 1, a: 46, f: 1.1, path: '旅行 → 鉄道 → 車両', q1: '鉄道', hl: '車両', q2: 'の運行と保守', m: [['売上高', '3,300億円'], ['営業利益', '140億円'], ['配当利回り', '1.6%']] }
+};
+const lantern = (x, y, color, big, sel, aria, pick, d) => ({
+aria, pick,
+btn: 'position: absolute; left: calc(50% + ' + x + 'px); top: ' + y + 'px; width: 30px; height: 30px; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center;',
+dot: 'display: block; width: ' + (big ? 14 : 9) + 'px; height: ' + (big ? 14 : 9) + 'px; border-radius: 50%; background: ' + color + '; box-shadow: 0 0 ' + (sel ? 0 : 14) + 'px 3px ' + color + '66' + (sel ? ', 0 0 0 5px rgba(11, 37, 51, 1), 0 0 0 7px ' + color : '') + '; animation: pop .9s ease-out both, glow 3.2s ease-in-out infinite; animation-delay: ' + d + 's, ' + d + 's;'
+});
+let lanterns = [], tags = [];
+if (isResult) {
+for (let i = 0; i < 41; i++) {
+let a = (i * 137.508 + 11) % 360;
+if (a > 245 && a < 295) a = (a + 60) % 360;
+const t = 0.5 + ((i * 0.618034) % 1) * 0.55;
+const [x, y] = xy(460 * t, 276 * t, a);
+const c = isJob ? IND[i % 5][1] : '#F2B66D';
+lanterns.push(lantern(x, y, c, false, false, '上場企業', () => {}, 0.2 + (i % 12) * 0.08));
+}
+Object.keys(CARDS).forEach((id, i) => {
+const cd = CARDS[id];
+const [x, y] = xy(460 * cd.f, 276 * cd.f, cd.a);
+const c = isJob ? IND[cd.k][1] : '#F2B66D';
+lanterns.push(lantern(x, y, c, true, picked === id, cd.name + 'の詳細', () => this.setState({ picked: id }), 0.3 + i * 0.1));
+tags.push({ t: cd.name, style: 'position: absolute; left: calc(50% + ' + (x + 14) + 'px); top: ' + y + 'px; transform: translateY(-50%); font-size: 12px; color: rgba(244, 235, 221, 0.82); white-space: nowrap; pointer-events: none; animation: pop .9s ease-out both; animation-delay: ' + (0.5 + i * 0.1) + 's;' });
+});
+}
+const cd = picked && CARDS[picked];
+const card = cd ? { ...cd, m: cd.m.map((x) => ({ k: x[0], v: x[1] })), risks: cd.risks.map((t) => ({ t })) } : { name: '', ind: '', path: '', q1: '', hl: '', q2: '', biz: '', salary: '', tenure: '', staff: '', m: [], risks: [] };
+const sales = cd ? cd.sales : [0, 0, 0, 0, 0];
+const lo = Math.min(...sales), hi = Math.max(...sales), span = (hi - lo) || 1;
+const pts = sales.map((v, i) => [Math.round(i * 69), Math.round(50 - ((v - lo) / span) * 44)]);
+const chartPts = pts.map((q) => q.join(',')).join(' ');
+const chain = cd ? ['あなた'].concat(cd.path.split(' → '), [cd.name]).map((t, i, arr) => {
+const last = i === arr.length - 1, first = i === 0;
+return { t,
+line: first ? 'display: none' : 'display: block; width: 36px; height: 1px; margin-bottom: 22px; background: rgba(143, 211, 224, 0.5);',
+dot: 'display: block; width: ' + (last || first ? 12 : 8) + 'px; height: ' + (last || first ? 12 : 8) + 'px; border-radius: 50%; background: ' + (last ? '#F2B66D' : first ? '#F4EBDD' : '#8FD3E0') + ';' + (last ? ' box-shadow: 0 0 14px 3px rgba(242, 182, 109, 0.5);' : ''),
+label: 'font-size: 13px; color: ' + (last ? '#F2B66D' : 'rgba(244, 235, 221, 0.82)') + ';' };
+}) : [];
+const neighbors = cd ? cd.nb.map((x) => ({ name: CARDS[x[0]].name, why: x[1], go: () => this.setState({ picked: x[0] }) })) : [];
+const ranks = IND.map((d, i) => ({ name: d[0], c: d[1], w: [100, 92, 88, 79, 71][i] + '%' }));
+const seg = (on) => 'min-height: 40px; padding: 0 20px; border-radius: 999px; border: 0; font-family: inherit; font-size: 14px; cursor: pointer; ' + (on ? 'background: #F4EBDD; color: #0B2533; font-weight: 700;' : 'background: none; color: rgba(244, 235, 221, 0.8);');
+const dots = [1, 2, 3].map((n) => ({ style: 'width: 8px; height: 8px; border-radius: 50%; background: ' + (n <= round ? '#8FD3E0' : 'rgba(244, 235, 221, 0.2)') + ';' }));
+
+return {
+isDive, showMe: !isDive, chain, neighbors, chartPts, chartEndX: pts[4][0], chartEndY: pts[4][1],
+dive: () => this.setState({ scene: 'dive' }),
+surface: () => this.setState({ scene: 'result', mode: 'life' }),
+isFloat, isInput, isRipple, isResult, isLife, isJob,
+rings, words, bubbles, wants, lanterns, tags, dots, ranks, card,
+showCard: isResult && isLife && !!cd,
+inside, rippleDone: isRipple && round >= 3,
+roundLabel: round + '周目',
+draft,
+headBig: isJob ? '化学' : '47', headUnit: isJob ? '' : '社',
+headSub: isJob ? 'が、いまのあなたに近い業界かも' : 'の上場企業が、あなたの毎日を支えている',
+headColor: isJob ? '#F2B66D' : '#F4EBDD',
+lifeBtn: seg(isLife), jobBtn: seg(isJob),
+meLabel: isFloat ? 'はじめる' : isInput ? '輪を広げる' : '結果を見る',
+tapMe: () => {
+if (scene === 'float') this.setState({ scene: 'input' });
+else if (scene === 'input') this.startRipple();
+else if (scene === 'ripple' && round >= 3) this.setState({ scene: 'result', inside: false });
+},
+setLife: () => this.setState({ mode: 'life', picked: undefined }),
+setJob: () => this.setState({ mode: 'job', picked: null }),
+toggleInside: () => this.setState({ inside: !inside }),
+closeCard: () => this.setState({ picked: null }),
+restart: () => { (this.timers || []).forEach(clearTimeout); this.setState({ scene: 'float', round: 0, picked: undefined, inside: false }); },
+onDraft: (e) => this.setState({ draft: e.target.value }),
+onKey: (e) => {
+if (e.key !== 'Enter') return;
+const s = this.state || {};
+const ws = s.words ?? words0;
+const v = (s.draft ?? '').trim();
+if (v && ws.length < 5) this.setState({ words: ws.concat([v]), draft: '' });
+}
+};
+}
+}
+</script>
+</body>
+</html>

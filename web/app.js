@@ -259,6 +259,29 @@ document.addEventListener("keydown", (e) => {
   S.autoResult = true;            // startRipple の中で closeInside が false に戻すので、呼んだあとに立てる
 });
 
+// ?pitch=1：+ / − キーで文字の大きさ（CSS の --ts）をその場で変える。会場のプロジェクターに合わせるため。
+// 決めた大きさはこのブラウザに覚えておく（読み込みなおしても同じ大きさ）
+const TEXT_SCALE_KEY = "kabumap.textScale";
+const TEXT_SCALE_STEP = 0.05, TEXT_SCALE_MIN = 0.9, TEXT_SCALE_MAX = 1.7;
+function setTextScale(v, show = true) {
+  v = Math.round(Math.min(TEXT_SCALE_MAX, Math.max(TEXT_SCALE_MIN, v)) * 100) / 100;
+  document.documentElement.style.setProperty("--ts", v);
+  try { localStorage.setItem(TEXT_SCALE_KEY, String(v)); } catch {}
+  if (show) toast(`文字の大きさ ${Math.round(v * 100)}%`, 1200);
+  // 名前の札は大きさで置ける場所が変わるので、置きなおす
+  if (S.scene === "result" && S.pos && S.result) { placeTagsBest(tagOrder(), S.pos[S.view]); applyFocus(); }
+}
+if (PITCH) {
+  const saved = parseFloat((() => { try { return localStorage.getItem(TEXT_SCALE_KEY); } catch { return null; } })());
+  if (saved) setTextScale(saved, false);
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input, textarea")) return;
+    const cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ts")) || 1.2;
+    if (e.key === "+" || e.key === "=" || e.code === "NumpadAdd") { e.preventDefault(); setTextScale(cur + TEXT_SCALE_STEP); }
+    else if (e.key === "-" || e.code === "NumpadSubtract") { e.preventDefault(); setTextScale(cur - TEXT_SCALE_STEP); }
+  });
+}
+
 // ?pitch=1 の締め：E キーで出し入れ（リハーサルで戻せるように、もう一度 E か Esc で消える）
 function togglePitchEnd(on = !S.endOn) {
   const box = $("#pitch-end");
@@ -744,8 +767,8 @@ function tagOrder() {
 // ほかの札・灯り・泡と重なるときは輪に沿って横にずらし、それでも置けない札は出さない（TOP10 の一覧で見られる）
 const TAG_GAP = [14, 30, 48];                              // 灯りから札までの距離（近い順に試す。外の弧の灯りを越えて置けるように）
 const TAG_SLIDE = [0, 14, -14, 28, -28, 42, -42, 58, -58]; // 輪に沿って横にずらす量（px）
-const TAG_GAP_FOCUS = [...TAG_GAP, 66, 84, 104, 126];     // 押した泡の灯りの札は、もっと遠くも試す（細い線でつなぐ）
-const TAG_SLIDE_FOCUS = [...TAG_SLIDE, 74, -74, 92, -92];
+const TAG_GAP_FOCUS = [...TAG_GAP, 66, 84, 104, 126, 150];  // 押した泡の灯りの札は、もっと遠くも試す（細い線でつなぐ）
+const TAG_SLIDE_FOCUS = [...TAG_SLIDE, 74, -74, 92, -92, 112, -112, 134, -134];
 const TAG_AREA = [8, 160, 1272, 792];                      // 札を置いてよい範囲（見出しの下）
 function placeTags(order, pos) {
   const layer = $("#lanterns");
@@ -848,19 +871,27 @@ function toggleFocus(id) {
   retagFocus();
 }
 // 押した泡の灯り全部に札を付けなおす（上位15社でない灯りにも。質疑でその場の言葉を入れたとき用）。泡を離したら上位15社に戻す
+// 置けない札があったら、順を変えて置きなおし（置けなかった札を先に／逆の順）、置けた札がいちばん多い置き方を残す
+function placeTagsBest(order, pos) {
+  let missed = placeTags(order, pos);
+  if (!missed.length) return missed;
+  let best = { order, n: missed.length };
+  const tries = [() => [...missed, ...order.filter((i) => !missed.includes(i))], () => [...order].reverse()];
+  for (const make of tries) {
+    const o = make();
+    const m = placeTags(o, pos);
+    if (m.length < best.n) best = { order: o, n: m.length };
+    if (!m.length) return m;
+  }
+  return placeTags(best.order, pos);
+}
 function retagFocus() {
   if (S.view !== "company" || !S.pos) return;
   const run = S.run, f = S.focus;
   clearTimeout(S.tagTimer);
   S.tagTimer = setTimeout(() => {
     if (run !== S.run || S.view !== "company" || S.focus !== f) return;
-    // 置けない札があったら、それを先にした順でもう一度置き、置けた札が多いほうを残す
-    const order = tagOrder();
-    const missed = placeTags(order, S.pos.company);
-    if (missed.length) {
-      const again = placeTags([...missed, ...order.filter((i) => !missed.includes(i))], S.pos.company);
-      if (again.length > missed.length) placeTags(order, S.pos.company);
-    }
+    placeTagsBest(tagOrder(), S.pos.company);
     applyFocus();
   }, TAG_FOCUS_MS);
 }

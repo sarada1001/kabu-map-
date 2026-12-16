@@ -11,7 +11,7 @@
 <body>
 <div id="stage" data-scene="float">
   <div class="glow-bg" aria-hidden="true"></div>
-  <div class="app-name"><p class="nm">kabumap｜内藤大貴</p><p class="cc">日常があなたを株主へ</p></div>
+  <div class="app-name"><p class="nm"><b>kabumap</b><span class="by">内藤大貴</span></p><p class="cc">日常があなたを株主へ</p></div>
 
   <!-- 層：下から 波紋・輪 → 灯り → 単語 → 自分 → UI -->
   <div id="ambient" aria-hidden="true">
@@ -43,7 +43,7 @@
   <!-- float -->
   <p class="hint only-float">触れると、はじまる</p>
   <!-- 発表用（?pitch=1 のときだけ app.js が出す） -->
-  <div id="pitch-q" class="only-float" hidden><p class="q"></p><p class="by"></p><p class="cc"></p></div>
+  <div id="pitch-q" class="only-float" hidden><p class="q"></p></div>
   <p id="pitch-cap" class="only-ripple" aria-live="polite"></p>
   <!-- ?pitch=1 の締め（結果の画面で E キー）。灯りは残したまま水面を暗くして、コピーと名前、最後に注意書き -->
   <div id="pitch-end" class="only-result" hidden><p class="copy"></p><p class="name"></p><p class="disc"></p></div>

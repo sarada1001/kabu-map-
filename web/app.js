@@ -52,8 +52,6 @@ const IDLE_WAVE_SIZE = [520, 312]; // 広がりきったときの楕円の半径
 const PITCH = new URLSearchParams(location.search).get("pitch") === "1";
 if (PITCH) document.documentElement.classList.add("pitch");   // 発表では OS の「アニメーションを減らす」を無視して動かす（style.css）
 const PITCH_QUESTION = "あなたは今日、何社の上場企業に<br>助けられましたか？";
-const PITCH_BYLINE = "kabumap｜内藤大貴";
-const PITCH_COPY = "日常があなたを株主へ";             // キャッチコピー（名前の下に小さく）
 const PITCH_CAPTIONS = [                                   // 輪が広がる間の字幕（1周目・2周目・3周目。PRF のときだけ）
   "有価証券報告書580社 × 自作の転置インデックス × BM25",
   "上位の会社の文章から、次の言葉を拾う（PRF）",
@@ -214,7 +212,7 @@ function removeWord(w) {
 // デモ用のセット：web/demo_sets.json の key（"1"〜"3"）。入力画面で数字キーを押すと、そのセットの泡が順に浮かぶ
 const DEMO_POP_MS = 260;          // 泡がひとつずつ浮かぶ間隔
 const DEMO_SETS = {};
-fetch("demo_sets.json").then((r) => r.json())
+fetch("demo_sets.json", { cache: "no-store" }).then((r) => r.json())   // セットを書きかえたら、古い控えを使わずにすぐ反映
   .then((d) => (d.sets || []).forEach((x) => { if (x.key) DEMO_SETS[x.key] = x.words; }))
   .catch(() => { /* なくても動く */ });
 
@@ -637,6 +635,7 @@ $("#inside-btn").addEventListener("click", () => {
 // =====================================================================
 async function showResult(keepInside = false) {
   const run = S.run;
+  if (S.endOn) togglePitchEnd(false);      // 締めの場面は E キーを押したときだけ。結果に入るときは必ず消す
   S.rippleDone = false;                    // 2度押し防止
   if (!S.result) {
     $("#ripple-hint").textContent = "結果をまとめています…";
@@ -1434,6 +1433,7 @@ function resetResult() {
 
 $("#restart").addEventListener("click", () => {
   S.run++;
+  if (S.endOn) togglePitchEnd(false);     // 締めの場面を残したまま戻ると、次の結果でいきなり締めが出てしまう
   closeCard();
   closeInside();
   $("#words").replaceChildren();
@@ -1498,8 +1498,6 @@ if (preset) preset.split(/[,、]/).forEach((w) => { if (w.trim() && S.words.leng
 // ?pitch=1：最初の水面に問いかけと、アプリ名・名前を出す（発表用。パワポなしでデモだけで話すため）
 if (PITCH) {
   $("#pitch-q .q").innerHTML = PITCH_QUESTION;
-  $("#pitch-q .by").textContent = PITCH_BYLINE;
-  $("#pitch-q .cc").textContent = PITCH_COPY;
   $("#pitch-end .copy").textContent = PITCH_END_COPY;
   $("#pitch-end .name").textContent = PITCH_END_NAME;
   $("#pitch-end .disc").textContent = PITCH_END_DISC;

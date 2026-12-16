@@ -28,10 +28,13 @@ button, input { font-family: inherit; color: inherit; }
   transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(120, 190, 205, .14), rgba(120, 190, 205, 0));
 }
-.app-name { position: absolute; left: 32px; top: 26px; margin: 0; }
+/* 左上のアプリ名：何のアプリかひと目でわかるように、名前を大きく、キャッチコピーをその下に */
+.app-name { position: absolute; left: 32px; top: 22px; margin: 0; pointer-events: none; }
 .app-name p { margin: 0; }
-.app-name .nm { font-size: 13px; letter-spacing: .1em; color: rgba(244, 235, 221, .80); }
-.app-name .cc { margin-top: 4px; font-size: 11px; letter-spacing: .14em; color: rgba(244, 235, 221, .60); }
+.app-name .nm { display: flex; align-items: baseline; gap: 12px; }
+.app-name .nm b { font-size: 30px; font-weight: 700; letter-spacing: .04em; line-height: 1.1; color: var(--lantern); text-shadow: 0 0 18px rgba(242, 182, 109, .3); }
+.app-name .nm .by { font-size: 13px; letter-spacing: .1em; color: rgba(244, 235, 221, .7); }
+.app-name .cc { margin-top: 6px; font-size: 15px; font-weight: 500; letter-spacing: .14em; color: rgba(244, 235, 221, .85); }
 
 /* シーンごとの表示 */
 #stage:not([data-scene="float"]) .only-float,
@@ -530,8 +533,6 @@ button, input { font-family: inherit; color: inherit; }
 #pitch-q { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); text-align: center; white-space: nowrap; pointer-events: none; animation: fade-in 1.6s ease-out .2s both; }
 #pitch-q[hidden] { display: none !important; }
 #pitch-q .q { margin: 0; font-size: 40px; font-weight: 700; line-height: 1.45; letter-spacing: .06em; text-shadow: 0 0 24px rgba(242, 182, 109, .18); }
-#pitch-q .by { margin: 18px 0 0; font-size: 13px; letter-spacing: .16em; color: rgba(244, 235, 221, .65); }
-#pitch-q .cc { margin: 6px 0 0; font-size: 11px; letter-spacing: .2em; color: rgba(244, 235, 221, .53); }
 /* 輪が広がる間の字幕：水面の下のほうに、控えめに */
 #pitch-cap {
   position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); margin: 0; white-space: nowrap; pointer-events: none;
